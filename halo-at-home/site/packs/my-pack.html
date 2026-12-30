@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>My pack | Halo At Home</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/sheet.css"></head>
+<body><div class="bar"><a href="../index.html#library">Back to the library</a><button type="button" id="go" disabled>Print my pack</button><span id="msg" role="status">Getting your sheets ready.</span></div><div id="out"></div>
+<noscript><p class="bar">This page needs JavaScript. You can still open and print each sheet from its pack.</p></noscript>
+<script>
+(function(){
+  // The list comes in the address, so it works on every browser, even from a folder on your computer.
+  var ok=/^(MOV|SOC|BBK|VOL|FLG|BSB|TEN|GLF|LAX|FHK|RUN|ROP|FIT|FLX|BAL|FAM|ACT|PAR|PAK)-(35|68|911|1214|ALL)-\d\d$/,want=decodeURIComponent(location.hash.slice(1)).split(",").filter(function(c,i,a){return ok.test(c)&&a.indexOf(c)===i}),got={},left=want.length,lost=0;
+  var msg=document.getElementById("msg"),go=document.getElementById("go");
+  function plural(n){return n+(n===1?" sheet":" sheets")}
+  function done(){
+    if(--left>0)return;
+    document.getElementById("out").innerHTML=want.map(function(c){return got[c]||""}).join("");
+    var n=want.length-lost;msg.textContent=plural(n)+" ready."+(lost?" "+plural(lost)+" could not be opened.":"");
+    if(n)document.fonts.ready.then(function(){go.disabled=false});
+  }
+  window.haloSheet=function(c,h){got[c]=h};
+  go.onclick=function(){print()};
+  addEventListener("hashchange",function(){location.reload()});
+  if(!want.length){msg.textContent="Your pack is empty. Add some sheets in the library first.";return}
+  want.forEach(function(c){var s=document.createElement("script");s.src="../assets/sheets/"+c+".js";s.onload=done;s.onerror=function(){lost++;done()};document.head.appendChild(s)});
+})();
+</script></body></html>
