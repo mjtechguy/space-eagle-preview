@@ -270,7 +270,7 @@ details p{padding:0 40px 26px 0;max-width:62ch}
     </div>
     <div class="index">
       <article class="item" data-min="6" data-max="14"><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--band)" stroke-width="19"/><path d="M50.00 9.50A40.5 40.5 0 0 1 70.25 14.93" fill="none" stroke="var(--ox)" stroke-width="19"/></svg><h3>Small group</h3><p class="desc">Four children, four one-hour sessions</p><p class="who ui">Ages 6 to 14</p><p class="fee"><span data-p="small">$100</span> <small>a child</small></p></article>
-      <article class="item" data-min="5" data-max="12"><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--band)" stroke-width="19"/><path d="M9.50 50.00A40.5 40.5 0 0 1 50.00 9.50" fill="none" stroke="var(--ox)" stroke-width="19"/></svg><h3>Half-day camp</h3><p class="desc">Five days, 9 to 12. Twenty children at most</p><p class="who ui">Ages 5 to 12</p><p class="fee"><span data-p="half">$179</span> <small>a week</small></p></article>
+      <article class="item" data-min="5" data-max="12"><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--band)" stroke-width="19"/><path d="M9.50 50.00A40.5 40.5 0 0 1 50.00 9.50" fill="none" stroke="var(--ox)" stroke-width="19"/></svg><h3>Half-day camp</h3><p class="desc">Five days, 9 to 12. Twenty children at most</p><p class="who ui">Ages 5 to 12</p><p class="fee"><span data-p="half">$169</span> <small>a week</small></p></article>
       <article class="item" data-min="3" data-max="5"><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--band)" stroke-width="19"/><path d="M50.00 9.50A40.5 40.5 0 0 1 65.50 12.58" fill="none" stroke="var(--ox)" stroke-width="19"/></svg><h3>Preschool class</h3><p class="desc">45 minutes a week for six weeks. Ten children at most</p><p class="who ui">Ages 3 to 5</p><p class="fee"><span data-p="ps">$109</span> <small>six weeks</small></p></article>
       <article class="item" data-min="5" data-max="11"><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--band)" stroke-width="19"/><path d="M50.00 9.50A40.5 40.5 0 0 1 70.25 14.93" fill="none" stroke="var(--ox)" stroke-width="19"/></svg><h3>After-school class</h3><p class="desc">One hour a week for eight weeks. Twelve children at most</p><p class="who ui">Kindergarten to 5th grade</p><p class="fee"><span data-p="after">$129</span> <small>eight weeks</small></p></article>
       <article class="item" data-min="5" data-max="12"><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--band)" stroke-width="19"/><path d="M9.50 50.00A40.5 40.5 0 0 1 90.50 50.00" fill="none" stroke="var(--ox)" stroke-width="19"/></svg><h3>School-day-off camp</h3><p class="desc">One day, 9 to 3. Twenty children at most</p><p class="who ui">Ages 5 to 12</p><p class="fee"><span data-p="off">$69</span> <small>a day</small></p></article>
@@ -391,8 +391,8 @@ details p{padding:0 40px 26px 0;max-width:62ch}
 (function(){
   'use strict';
   var FEES={
-    frederick:{hour:76,hourEach:19,long:249,half:179,ps:109,after:129,off:69,clinic:49,small:100,private:260,party:275},
-    montgomery:{hour:88,hourEach:22,long:309,half:199,ps:125,after:149,off:79,clinic:59,small:120,private:320,party:325}
+    frederick:{hour:76,hourEach:19,long:249,half:169,ps:109,after:129,off:69,clinic:49,small:100,private:260,party:275},
+    montgomery:{hour:88,hourEach:22,long:279,half:199,ps:125,after:149,off:79,clinic:59,small:120,private:320,party:325}
   };
   var $=function(id){return document.getElementById(id)};
   var all=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
