@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Space Eagle ballpark</title>
+<meta name="description" content="Youth sports classes and camps in Frederick and Montgomery counties, Maryland. Example website with a sample schedule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;700&family=Yellowtail&display=swap">
+<style>
+/* Layout: a day at the park, top to bottom. Sky and scoreboard, ticket window, line score, base paths, baseball card, rain check, outfield wall. */
+:root{
+  --board:#133f30; --board2:#0c2d22; --chalk:#fbfaf0; --mustard:#f4b934; --maroon:#7a1c2b;
+  --sky:#bfdde2; --field:#e1ead9; --ink:#1d2621; --soft:#46524b; --pink:#f3c3bd; --bad:#9c1526;
+  --slab:"Alfa Slab One","Rockwell Extra Bold",Rockwell,"Roboto Slab",Georgia,serif;
+  --script:"Yellowtail","Brush Script MT","Segoe Script",cursive;
+  --cond:"Barlow Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:400 1.125rem/1.55 var(--body)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--slab);font-weight:400;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2.1rem,6.2vw,4.7rem);color:var(--maroon)}
+h2{font-size:clamp(1.75rem,4.2vw,3rem);color:var(--maroon)}
+h3{font:700 1.55rem/1.1 var(--cond)}
+p{max-width:62ch}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--maroon);outline-offset:3px}
+.dark :focus-visible,.dark:focus-visible{outline-color:var(--mustard)}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-90px;background:var(--chalk);padding:12px 16px;z-index:9}
+.skip:focus{top:10px}
+.ph{background:#ffe88f;color:#3a2c00;padding:0 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.stamp{display:inline-block;font:700 1.15rem/1 var(--cond);border:3px solid var(--maroon);color:var(--maroon);padding:7px 11px 6px;transform:rotate(-2deg);background:var(--chalk)}
+.btn{display:inline-block;background:var(--maroon);color:var(--chalk);border:3px solid var(--maroon);font:700 1.35rem/1.1 var(--cond);padding:12px 20px;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--mustard)}
+.btn:hover{background:#5d1320}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--mustard)}
+.btn:disabled{opacity:.6}
+
+/* Masthead */
+.mast{background:var(--maroon);color:var(--chalk);position:relative;z-index:5}
+.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:74px}
+.brand{font:400 clamp(1.9rem,4vw,2.5rem)/1 var(--script);text-decoration:none;color:var(--chalk);transform:rotate(-3deg);padding:8px 4px;display:inline-block}
+.brand svg{display:block;width:100%;height:9px;margin-top:-2px}
+.mast nav{display:flex;gap:2px}
+.mast nav a{text-decoration:none;font:600 1.24rem/1 var(--cond);padding:14px 10px}
+.mast nav a:hover{text-decoration:underline;text-decoration-color:var(--mustard);text-decoration-thickness:3px;text-underline-offset:6px}
+.mbtn{display:none;background:var(--mustard);color:var(--ink);border:0;font:700 1.24rem/1 var(--cond);padding:13px 16px;cursor:pointer}
+
+/* Hero */
+.hero{background:var(--sky);position:relative;overflow:hidden;padding-bottom:88px}
+.bunting{display:block;width:100%;height:64px}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:repeating-linear-gradient(100deg,#2f7a4b 0 70px,#3a8a57 70px 140px)}
+.hero .wrap{position:relative;z-index:1}
+.intro{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px 44px;align-items:end;padding:22px 0 30px}
+.intro div{display:grid;gap:16px;justify-items:start}
+.board{background:var(--board);color:var(--chalk);border:10px solid var(--board2);box-shadow:0 0 0 3px var(--chalk),0 16px 0 -2px rgba(12,45,34,.35);position:relative}
+.board::before,.board::after{content:"";position:absolute;top:100%;width:26px;height:110px;background:var(--board2);z-index:-1}
+.board::before{left:12%}.board::after{right:12%}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);border-bottom:4px solid var(--chalk)}
+.agebox{padding:18px 24px;border-right:4px solid var(--chalk);display:grid;gap:10px;justify-items:center}
+.lab{font:600 1.3rem/1.1 var(--cond)}
+.agectl{display:flex;align-items:center;gap:10px}
+.agectl button{width:50px;height:50px;border:3px solid var(--chalk);background:transparent;color:var(--chalk);font:700 1.9rem/1 var(--cond);cursor:pointer}
+.agectl button:hover:not(:disabled){background:var(--chalk);color:var(--board)}
+.agectl button:disabled{opacity:.4;cursor:not-allowed}
+.flip{display:inline-flex;gap:4px}
+.d{position:relative;display:inline-grid;place-items:center;width:1.02em;height:1.42em;background:#151b18;color:var(--chalk);font:700 1em/1 var(--cond);font-variant-numeric:tabular-nums;border-radius:4px}
+.d::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#4b5a52;opacity:.75}
+.d.go{animation:flap .42s cubic-bezier(.3,.7,.3,1)}
+@keyframes flap{0%{transform:perspective(200px) rotateX(-88deg);background:#3a463f}60%{transform:perspective(200px) rotateX(14deg)}100%{transform:none}}
+.agectl .flip{font-size:3.5rem}
+.county{padding:18px 24px;display:grid;gap:10px;align-content:center;border:0;margin:0;min-width:0}
+.county legend{float:left;padding:0}
+.sw{display:grid;grid-template-columns:1fr 1fr;clear:both}
+.sw label{position:relative;display:block}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.sw span{display:flex;align-items:center;justify-content:center;min-height:62px;border:3px solid var(--chalk);font:400 clamp(1.05rem,2.7vw,1.9rem)/1 var(--slab);padding:4px}
+.sw label+label span{border-left:0}
+.sw input:checked+span{background:var(--mustard);color:var(--board2)}
+.sw input:focus-visible+span{outline:3px solid var(--mustard);outline-offset:4px}
+.lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lines ul{list-style:none;margin:0;padding:0}
+.lines ul+ul{border-left:4px solid var(--chalk)}
+.ln{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 18px;border-bottom:1px solid #5d8574;min-height:66px}
+.lines li:last-child{border-bottom:0}
+.bulb{width:16px;height:16px;border-radius:50%;border:2px solid #a9c2b6;background:transparent}
+.on .bulb{background:var(--mustard);border-color:var(--mustard);box-shadow:0 0 10px 2px rgba(244,185,52,.65)}
+.ln b{display:block;font:700 1.38rem/1.1 var(--cond)}
+.ln small{font-size:1rem;line-height:1.25;color:#cfdfd6;display:block}
+.ln .flip{font-size:1.65rem;gap:2px}
+.ln:not(.on) .d{color:#a7b4ac}
+.bfoot{border-top:4px solid var(--chalk);padding:12px 18px;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:space-between}
+.bfoot p{font:600 1.25rem/1.3 var(--cond);max-width:none}
+
+section.s{padding-block:clamp(52px,7vw,92px)}
+.sh{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:32px}
+.sh>div{display:grid;gap:10px}
+[id]{scroll-margin-top:16px}
+
+/* Pennants */
+.pennants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;list-style:none;margin:0 0 44px;padding:0}
+.pennants li{height:104px;display:flex;align-items:center;padding-left:24px;clip-path:polygon(0 0,100% 50%,0 100%);font:400 1.75rem/1 var(--script);background:var(--maroon);color:var(--chalk);box-shadow:inset 10px 0 0 var(--mustard)}
+.pennants li:nth-child(2){background:var(--board)}
+.pennants li:nth-child(3){background:var(--mustard);color:var(--ink);box-shadow:inset 10px 0 0 var(--maroon)}
+.pennants li:nth-child(4){background:#1f4f73}
+
+/* Tickets */
+.pick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:0;padding:0;margin:0}
+.pick legend{float:left;font:600 1.25rem/1 var(--cond);padding:0}
+.pick .sw{clear:none}
+.pick .sw span{border-color:var(--maroon);min-height:48px;font:700 1.25rem/1 var(--cond);padding:4px 16px;background:var(--chalk)}
+.pick .sw input:checked+span{background:var(--maroon);color:var(--chalk)}
+.pick .sw input:focus-visible+span{outline-color:var(--maroon)}
+.tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.tk{--c:var(--chalk);--sw:136px;display:grid;grid-template-columns:minmax(0,1fr) var(--sw);background:var(--c);
+  -webkit-mask:radial-gradient(circle 11px at calc(100% - var(--sw)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - var(--sw)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 11px at calc(100% - var(--sw)) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - var(--sw)) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.tk.y{--c:#f8d577}.tk.p{--c:var(--pink)}.tk.b{--c:var(--sky)}
+.tmain{padding:18px 20px;display:grid;gap:10px;align-content:space-between}
+.tmain p{line-height:1.4}
+.seat{display:grid;grid-template-columns:auto 1fr auto;gap:0;margin:0;border:2px solid var(--ink)}
+.seat div{padding:4px 9px 6px}
+.seat div+div{border-left:2px solid var(--ink)}
+.seat dt{font-size:.95rem;line-height:1.2}
+.seat dd{margin:0;font:700 1.16rem/1.15 var(--cond)}
+.stub{border-left:3px dashed var(--ink);padding:16px 8px;display:grid;align-content:center;justify-items:center;text-align:center;gap:4px}
+.stub b{font:400 2.1rem/1 var(--slab)}
+.stub span{font:600 1.12rem/1.15 var(--cond)}
+.tk:last-child{grid-column:1/-1}
+.tk.big{grid-column:1/-1;--sw:290px;--c:var(--mustard)}
+.big h3{font:400 clamp(1.7rem,3.8vw,2.7rem)/1.05 var(--slab)}
+.big .tmain{padding:28px;gap:16px}
+.big .stub b{font-size:4.6rem}
+.big .stub span{font-size:1.4rem}
+.note{margin-top:24px}
+
+/* Line score */
+.sched{background:var(--board);color:var(--chalk)}
+.sched h2{color:var(--chalk)}
+.score{width:100%;border-collapse:collapse;table-layout:fixed;font:700 1.6rem/1 var(--cond);font-variant-numeric:tabular-nums;border:4px solid var(--chalk)}
+.score th,.score td{border:2px solid #7ba390;text-align:center;padding:0;height:62px}
+.score .team{width:27%;text-align:left;padding-left:14px}
+.score tbody .team{font:400 clamp(.82rem,2.2vw,1.4rem)/1 var(--slab)}
+.score button{width:100%;height:62px;background:transparent;border:0;color:var(--chalk);cursor:pointer;font:700 1.35rem/1 var(--cond)}
+.score button:hover{background:var(--board2);text-decoration:underline}
+.score button[aria-pressed=true],.score td.sel{background:var(--mustard);color:var(--board2)}
+.score tr.cur .team{color:var(--mustard)}
+.short{display:none}
+.lineup{background:var(--chalk);color:var(--ink);margin-top:26px;padding:22px clamp(16px,3vw,32px);display:grid;gap:12px}
+.lineup h3{font:400 1.5rem/1.1 var(--slab);color:var(--maroon)}
+.lineup ol{list-style:none;padding:0;margin:0}
+.lineup li{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:4px 18px;padding:11px 0;border-top:1.5px solid #a5b0a4}
+.lineup li b{font:700 1.3rem/1.25 var(--cond)}
+.camps{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;padding-left:1.2em}
+
+/* Bases */
+.path{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,350px) minmax(0,1fr);grid-template-rows:auto auto auto;gap:14px 28px;list-style:none;margin:0;padding:0;align-items:center}
+.path li{display:grid;gap:5px}
+.b2{grid-area:1/2;text-align:center;justify-items:center}.b1{grid-area:2/3}.b3{grid-area:2/1;text-align:right;justify-items:end}.b4{grid-area:3/2;text-align:center;justify-items:center}
+.dia{grid-area:2/2;width:100%;height:auto;display:block}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,76px);align-items:start}
+.bbcard{width:calc(100% - 8px);background:var(--chalk);padding:16px;max-width:370px;transform:rotate(-2deg);box-shadow:8px 8px 0 var(--board)}
+.bbcard svg{display:block;width:100%;height:auto}
+.bbcard .cap{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:12px;font:700 1.35rem/1.1 var(--cond)}
+.col{display:grid;gap:16px}
+.rules{list-style:none;margin:0;padding:0;border-top:4px solid var(--ink)}
+.rules li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1.5px solid #8d9a8c}
+.rules b{font:700 1.2rem/1.3 var(--cond)}
+
+.rain{background:var(--sky)}
+.check{background:var(--chalk);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);border:3px solid var(--ink);outline:3px solid var(--ink);outline-offset:-12px}
+.check>div{padding:34px clamp(26px,4vw,46px)}
+.check .l{border-right:3px dashed var(--ink);display:grid;gap:14px;align-content:center}
+.check .l h2{font:400 clamp(2.8rem,6vw,4.4rem)/.95 var(--script)}
+.check dl{margin:0;display:grid;gap:14px}
+.check dt{font:700 1.3rem/1.2 var(--cond)}
+.check dd{margin:0}
+
+.wall{background:#1b6a43;color:var(--chalk);border-top:12px solid var(--mustard)}
+.wall .wrap{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:0}
+.panel{padding:clamp(28px,4vw,48px) clamp(16px,2.4vw,30px);border-left:4px solid var(--chalk);display:grid;gap:14px;align-content:center;justify-items:start}
+.panel:last-child{border-right:4px solid var(--chalk)}
+.panel h2{color:var(--chalk)}
+.panel:nth-child(2){background:var(--chalk);color:var(--ink)}
+.panel:nth-child(3){background:var(--mustard);color:var(--ink)}
+.wall .btn{background:var(--mustard);border-color:var(--mustard);color:var(--ink);box-shadow:4px 4px 0 var(--board2)}
+.wall .btn:hover{background:#ffd061}
+
+details{border-bottom:2px solid var(--maroon)}
+details:first-child{border-top:2px solid var(--maroon)}
+summary{font:700 1.45rem/1.2 var(--cond);padding:15px 0;cursor:pointer}
+details p{padding-bottom:18px}
+
+.sign{background:var(--maroon);color:var(--chalk)}
+.sign h2{color:var(--chalk)}
+.sign form{background:var(--chalk);color:var(--ink);padding:clamp(20px,3.4vw,38px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.sign form :focus-visible{outline-color:var(--maroon)}
+.f{display:grid;gap:4px;align-content:start}.full{grid-column:1/-1}
+.f label{font:700 1.22rem/1.25 var(--cond)}
+.f input,.f select,.f textarea{width:100%;min-height:50px;border:2px solid var(--ink);background:#fff;padding:9px 11px;border-radius:0}
+.f [aria-invalid=true]{border:3px solid var(--bad)}
+.err{color:var(--bad);font-weight:700}
+.nosend{background:#ffe88f;color:#3a2c00;padding:11px 14px;font-weight:700;max-width:none}
+#done{border:3px solid var(--board);padding:14px;background:var(--field)}
+footer{background:var(--board2);color:var(--chalk);padding-block:44px}
+footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:28px}
+footer ul{list-style:none;margin:0;padding:0}
+footer li a{display:inline-block;padding:8px 0;font:600 1.24rem/1.2 var(--cond)}
+.fl{font:400 2.5rem/1 var(--script)}
+
+@media (max-width:1000px){
+  .mbtn{display:block}
+  .mast nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--maroon);flex-direction:column;padding:4px 16px 20px;border-top:3px solid var(--mustard)}
+  .mast nav.open{display:flex}
+  .pennants{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wall .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel:first-child{grid-column:1/-1;border-right:4px solid var(--chalk)}
+}
+@media (max-width:860px){
+  .intro,.lines,.tickets,.two,.check,.camps{grid-template-columns:minmax(0,1fr)}
+  .lines ul+ul{border-left:0;border-top:1px solid #5d8574}
+  .check .l{border-right:0;border-bottom:3px dashed var(--ink)}
+  .tk.big{--sw:210px}.big .stub b{font-size:3.5rem}
+}
+@media (max-width:640px){
+  .board{border-width:6px}
+  .top{grid-template-columns:minmax(0,1fr)}
+  .agebox{border-right:0;border-bottom:4px solid var(--chalk);grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;padding:14px}
+  .agectl .flip{font-size:2.5rem}.agectl{gap:6px}
+  .county{padding:14px}.ln{padding:8px 12px;gap:10px}
+  .tk{--sw:104px}.stub b{font-size:1.7rem}.tmain{padding:16px 14px}
+  .seat{grid-template-columns:auto 1fr}.seat .tm{grid-column:1/-1;grid-row:2;border-left:0!important;border-top:2px solid var(--ink)}
+  .tk.big{grid-template-columns:minmax(0,1fr);-webkit-mask:none;mask:none}
+  .big .stub{border-left:0;border-top:3px dashed var(--ink)}.big .tmain{padding:20px 16px}
+  .full-d{display:none}.short{display:inline}
+  .score .team{width:33%;padding-left:6px}.score tbody .team{font-size:.76rem}.score{font-size:1.3rem}.score button{font-size:1.15rem}
+  .lineup li{grid-template-columns:minmax(0,1fr)}
+  .path{grid-template-columns:minmax(0,1fr);gap:22px}
+  .path li{grid-area:auto;text-align:left;justify-items:start}.dia{grid-area:auto;max-width:240px;margin:auto}
+  .rules li{grid-template-columns:minmax(0,1fr)}
+  .wall .wrap,.sign form,footer .wrap{grid-template-columns:minmax(0,1fr)}
+  .panel{border-right:4px solid var(--chalk)}.panel+.panel{border-top:4px solid var(--chalk)}
+  .pennants{gap:12px}.pennants li{height:84px;font-size:1.3rem;padding-left:17px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<noscript><style>#nav{display:flex!important;position:static!important;visibility:visible!important;flex-wrap:wrap}.mbtn{display:none!important}header>*{flex-wrap:wrap}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+<header class="mast dark"><div class="wrap">
+  <a class="brand" href="#main">Space Eagle<svg viewBox="0 0 160 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7C50 1 110 1 158 2 118 4 80 5 40 9z" fill="#f4b934"/></svg></a>
+  <button class="mbtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="#tickets">Programs</a><a href="#schedule">Schedule</a><a href="#how">How it works</a><a href="#coach">Coach</a><a href="#refunds">Refunds</a><a href="#hosts">Host sites</a><a href="#faq">FAQ</a><a href="#signup">Get on the list</a></nav>
+</div></header>
+
+<main id="main">
+<section class="hero" aria-labelledby="h1">
+  <svg class="bunting" id="bunting" viewBox="0 0 1200 64" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="intro">
+      <div><h1 id="h1">Every kid gets a turn.</h1></div>
+      <div><p>Sports classes and camps for ages 3 to 14 in Frederick and Montgomery counties, Maryland. Set an age and a county to read the board.</p><a class="btn" href="#signup">Get on the list</a></div>
+    </div>
+    <div class="board dark" role="group" aria-label="Program finder">
+      <div class="top">
+        <div class="agebox"><span class="lab" id="agel">Your child's age</span>
+          <div class="agectl"><button type="button" id="down" aria-label="Younger">&minus;</button><span class="flip" id="ageflip" aria-hidden="true"></span><button type="button" id="up" aria-label="Older">+</button></div></div>
+        <fieldset class="county"><legend class="lab">Playing in</legend><div class="sw"><label><input type="radio" name="c1" value="0" checked><span>Frederick</span></label><label><input type="radio" name="c1" value="1"><span>Montgomery</span></label></div></fieldset>
+      </div>
+      <div class="lines" id="lines"></div>
+      <div class="bfoot"><p id="call" role="status"></p><p>Example website. Planned 2027 prices. Sign-up is not open.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="tickets"><div class="wrap">
+  <ul class="pennants" aria-label="Sports"><li>Multi-sport</li><li>Soccer</li><li>Basketball</li><li>Flag football</li></ul>
+  <div class="sh"><div><h2>The ticket window</h2><p>Start with hourly training. It is one class a week, billed by the month.</p></div>
+    <fieldset class="pick"><legend class="vh">Prices for</legend><div class="sw"><label><input type="radio" name="c2" value="0" checked><span>Frederick</span></label><label><input type="radio" name="c2" value="1"><span>Montgomery</span></label></div></fieldset></div>
+  <ul class="tickets" id="tk"></ul>
+  <p class="note">Sign up early for a camp and save $20. Siblings save 10%. The two discounts do not combine. Early sign-up ends <span class="ph">[date to be set]</span>. Other sports may be added where a site allows.</p>
+</div></section>
+
+<section class="s sched dark" id="schedule"><div class="wrap">
+  <div class="sh"><div><h2>The week in one line</h2><p>The board counts sample fall sessions by day. Choose a day to see its lineup.</p></div><span class="stamp">Sample schedule</span></div>
+  <table class="score"><caption class="vh">Sample schedule. Number of sessions each day by county</caption><thead id="sth"></thead><tbody id="stb"></tbody></table>
+  <div class="lineup" id="lineup" aria-live="polite"></div>
+  <h3 style="margin-top:34px">Sample summer camp weeks, 2027</h3>
+  <ul class="camps"><li>June 14 to 18, Frederick, long-day camp</li><li>June 21 to 25, Montgomery, half-day camp</li><li>July 12 to 16, Frederick, half-day camp</li><li>July 19 to 23, Montgomery, long-day camp</li></ul>
+  <p style="margin-top:16px">These days, times and dates are samples. No site or schedule is confirmed.</p>
+</div></section>
+
+<section class="s" id="how"><div class="wrap">
+  <div class="sh"><h2>Four bases to a first class</h2></div>
+  <ol class="path">
+    <li class="b1"><h3>First base: pick a program</h3><p>Use the board to match age, county and price.</p></li>
+    <li class="b2"><h3>Second base: get on the list</h3><p>Tell us what you want. We will write when sign-up opens.</p></li>
+    <li class="b3"><h3>Third base: hear from us</h3><p>We decide if a program will run 14 days before it starts.</p></li>
+    <li class="b4"><h3>Home: come and play</h3><p>Bring water and athletic shoes. We start and end on time.</p></li>
+    <li class="dia" aria-hidden="true" style="display:block"><svg viewBox="0 0 320 300" width="100%"><path d="M160 292 12 144a209 209 0 0 1 296 0z" fill="#3a8a57"/><path d="M160 278 40 158a170 170 0 0 1 240 0z" fill="#c98a55"/><path d="M160 258 76 174l84-84 84 84z" fill="#3a8a57" stroke="#fbfaf0" stroke-width="4"/><circle cx="160" cy="174" r="17" fill="#c98a55"/><path d="M153 174h14" stroke="#fbfaf0" stroke-width="4"/><g fill="#fbfaf0" stroke="#1d2621" stroke-width="2"><path d="M160 76l14 14-14 14-14-14zM244 160l14 14-14 14-14-14zM76 160l14 14-14 14-14-14zM148 246h24v13l-12 11-12-11z"/></g></svg></li>
+  </ol>
+</div></section>
+
+<section class="s" id="coach" style="padding-top:0"><div class="wrap two">
+  <div class="bbcard">
+    <svg viewBox="0 0 320 380" role="img" aria-label="Placeholder drawing where the coach's photo will go"><rect width="320" height="380" fill="#bfdde2"/><g fill="#fbfaf0"><circle cx="62" cy="72" r="24"/><circle cx="92" cy="62" r="30"/><circle cx="124" cy="76" r="20"/><rect x="42" y="72" width="96" height="24" rx="12"/></g><path d="M0 250h320v130H0z" fill="#1b6a43"/><path d="M0 250h320v8H0z" fill="#f4b934"/><path d="M62 380c2-92 30-128 98-128s96 36 98 128z" fill="#fbfaf0" stroke="#1d2621" stroke-width="4"/><path d="M100 276v104M130 256v124M190 256v124M220 276v104" stroke="#7a1c2b" stroke-width="3"/><path d="M160 254v126" stroke="#1d2621" stroke-width="3"/><path d="M138 226h44v32c-12 14-32 14-44 0z" fill="#5f8790"/><ellipse cx="160" cy="184" rx="48" ry="56" fill="#6f98a1"/><path d="M108 170c0-74 104-74 104 0z" fill="#7a1c2b"/><path d="M106 168c36-12 90-12 132 6 4 10-2 14-12 11-36-12-84-12-118-4z" fill="#5d1320"/><circle cx="160" cy="134" r="13" fill="#fbfaf0"/><path d="M151 125q7 9 0 18M169 125q-7 9 0 18" fill="none" stroke="#9c1526" stroke-width="2"/></svg>
+    <div class="cap"><span><span class="ph">[Coach name]</span></span><span>Head coach</span></div>
+  </div>
+  <div class="col"><h2>One coach, start to finish</h2>
+    <p>The same head coach leads every program. He has coached all ages and multiple sports in Frederick and Montgomery counties.</p>
+    <p><span class="ph">[Add two or three sentences in the coach's own words]</span></p>
+    <p><span class="ph">[Replace the drawing with a real photo, with permission]</span></p>
+    <p><span class="ph">[Parent review goes here once a real family gives permission]</span></p>
+    <h2 id="safety" style="margin-top:22px;font-size:2rem">Ground rules for safety</h2>
+    <p>Yellow items are not confirmed. Each one must be true before this page is published.</p>
+    <ul class="rules">
+      <li><b>Group size</b><span>Every program has a limit. It is printed on the ticket.</span></li>
+      <li><b>Camp staff</b><span>Camps are planned with the head coach and one paid adult helper.</span></li>
+      <li><b>Checks</b><span><span class="ph">[Confirm before publishing: background checks complete]</span></span></li>
+      <li><b>First aid</b><span><span class="ph">[Confirm before publishing: CPR and first aid training current]</span></span></li>
+      <li><b>Insurance</b><span><span class="ph">[Confirm before publishing: insurance in place]</span></span></li>
+      <li><b>Camp papers</b><span><span class="ph">[Confirm before publishing: Maryland camp certificate and Montgomery County camp license]</span></span></li>
+      <li><b>Pickup</b><span><span class="ph">[Confirm before publishing: pickup steps and substitute coach]</span></span></li>
+    </ul></div>
+</div></section>
+
+<section class="s rain" id="refunds"><div class="wrap"><div class="check">
+  <div class="l"><h2>Rain check</h2><p>Our refund policy, in plain words. This is a draft. Final terms will be shown before you pay.</p></div>
+  <div><dl>
+    <div><dt>We cancel</dt><dd>You choose a full refund to your original payment method or a transfer. We decide 14 days before each program starts.</dd></div>
+    <div><dt>You cancel 14 or more days before</dt><dd>You get a full refund minus a $15 fee.</dd></div>
+    <div><dt>You cancel within 14 days</dt><dd>You get a credit good for 12 months.</dd></div>
+    <div><dt>You stop monthly training</dt><dd>Cancel any time before the next month is billed.</dd></div>
+    <div><dt>Bad weather</dt><dd>We try a make-up session first. If none is possible, you get a credit.</dd></div>
+  </dl></div>
+</div></div></section>
+
+<section class="wall dark" id="hosts" aria-labelledby="hosth"><div class="wrap">
+  <div class="panel"><h2 id="hosth">Your place could be home field</h2><p>We are looking for gyms, fields and open rooms in Frederick and Montgomery counties. Schools, churches and community groups are welcome to ask.</p><a class="btn" href="#signup" data-host>Ask about hosting</a></div>
+  <div class="panel"><h3>We bring</h3><p>The coach, the equipment and a plan for each session. Sessions are sport only and end on time.</p></div>
+  <div class="panel"><h3>You bring</h3><p>A safe, open space. We agree on days and cost in writing before anything is announced.</p></div>
+</div></section>
+
+<section class="s" id="faq"><div class="wrap two">
+  <div class="col"><h2>Questions from the stands</h2><p>Ask us anything else at <a href="mailto:hello@example.com">hello@example.com</a> or <a href="tel:+13015550100">(301) 555-0100</a>.</p></div>
+  <div>
+    <details><summary>Is this only baseball?</summary><p>No. We just like old scoreboards. The planned sports are multi-sport, soccer, basketball and flag football.</p></details>
+    <details><summary>Does my child need experience?</summary><p>No. Group programs are for beginners and kids who already play.</p></details>
+    <details><summary>Where do you play?</summary><p>Sites are not confirmed yet. The address will be on each program before you sign up.</p></details>
+    <details><summary>What do I pay for hourly training?</summary><p>You pay by the month for 4 classes. That is $76 in Frederick and $88 in Montgomery. Cancel any time before the next month is billed.</p></details>
+    <details><summary>Is this child care?</summary><p>No. These are sports programs with fixed start and end times.</p></details>
+    <details><summary>What about lunch at camp?</summary><p><span class="ph">[Confirm before publishing: lunch and food allergy plan for camps]</span></p></details>
+  </div>
+</div></section>
+
+<section class="s sign dark" id="signup"><div class="wrap two">
+  <div class="col"><h2>Get on the list</h2><p>Tell us who wants to play and where. When sign-up opens, families on the list will hear from us.</p><p>Hosting a program instead? Choose that in the first box.</p></div>
+  <form id="form" novalidate aria-label="Interest form">
+    <p class="nosend full">Example form. Nothing is sent.</p>
+    <div class="f full"><label for="want">I'm asking about</label><select id="want"></select></div>
+    <div class="f"><label for="name">Your name</label><input id="name" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span></div>
+    <div class="f"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="err" id="e-email"></span></div>
+    <div class="f"><label for="county">County</label><select id="county"><option value="0">Frederick</option><option value="1">Montgomery</option></select></div>
+    <div class="f" id="agef"><label for="age">Child's age</label><input id="age" inputmode="numeric" required aria-describedby="e-age"><span class="err" id="e-age"></span></div>
+    <div class="f full"><label for="msg">Anything else? (optional)</label><textarea id="msg" rows="3" aria-describedby="hint"></textarea><span id="hint">Please leave out your child's name and medical details.</span></div>
+    <div class="full"><button class="btn" id="send" type="submit" disabled>Check my example form</button></div>
+    <div class="full" id="done" tabindex="-1" hidden><b>Safe at home. Everything is filled in correctly.</b> This is an example form, so nothing was sent or saved.</div>
+  </form>
+</div></section>
+</main>
+
+<footer class="dark"><div class="wrap">
+  <div class="col" style="align-content:start"><p class="fl">Space Eagle</p><p>Youth sports classes and camps in Frederick and Montgomery counties, Maryland.</p><p>Example website. The schedule is a sample.</p></div>
+  <ul><li><a href="#tickets">Programs and prices</a></li><li><a href="#schedule">Sample schedule</a></li><li><a href="#safety">Safety</a></li><li><a href="#refunds">Refunds</a></li></ul>
+  <ul><li><a href="tel:+13015550100">(301) 555-0100</a></li><li><a href="mailto:hello@example.com">hello@example.com</a></li><li><a href="#hosts">Host sites</a></li></ul>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},C=["Frederick","Montgomery"];
+// Prices and ages are the planned 2027 prices: [name, ages text, min, max, Frederick, Montgomery, price unit, time, limit, description, ticket color]
+var P=[
+["Hourly group training","5 to 12",5,12,76,88,"a month","One class a week, 4 a month","10 kids","One hour a week with the same coach. Kids learn a skill, practice it, then use it in a game.","big"],
+["Long-day camp","6 to 12",6,12,249,309,"5 days","9 to 2, 5 days","20 kids","A full week of sports, games and practice.",""],
+["Half-day camp","5 to 12",5,12,179,199,"5 days","9 to 12, 5 days","20 kids","A morning of sports, with the afternoon free.","b"],
+["Preschool class","3 to 5",3,5,109,125,"6 weeks","45 minutes, 6 weeks","10 kids","Running, kicking, catching and taking turns.","p"],
+["After-school","K to 5th grade",5,11,129,149,"8 weeks","1 hour, 8 weeks","12 kids","One hour of sports after the school day.","y"],
+["School-day-off camp","5 to 12",5,12,69,79,"1 day","9 to 3, 1 day","20 kids","A day of sports when school is closed.","b"],
+["Weekend clinic","5 to 12",5,12,49,59,"a clinic","3 hours","12 kids","Three hours to work on one sport.",""],
+["Small group","6 to 14",6,14,100,120,"each, 4 sessions","Four 1-hour sessions","4 kids","Four kids and one coach. Bring friends or teammates.","y"],
+["Private training","6 to 14",6,14,260,320,"4 sessions","Four 1-hour sessions","1 child","One child and one coach, working on what your child needs.","p"],
+["Birthday party","4 to 12",4,12,275,325,"a party","2 hours","1 party","Two hours of coach-led games for the birthday group.",""]
+];
+var D=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+// Sample week: [day, county, time, program, sport, ages]. One coach, one county a day.
+var W=[
+[0,0,"10:00 to 10:45 am","Preschool class","multi-sport","3 to 5"],[0,0,"4:30 to 5:30 pm","Hourly training","multi-sport","5 to 7"],[0,0,"5:45 to 6:45 pm","Hourly training","soccer","8 to 12"],
+[1,1,"3:45 to 4:45 pm","After-school","multi-sport","K to 5th grade"],[1,1,"5:30 to 6:30 pm","Hourly training","basketball","8 to 12"],[1,1,"6:45 to 7:45 pm","Small group","your choice of sport","6 to 14"],
+[2,0,"5:00 to 6:00 pm","Hourly training","flag football","8 to 12"],[2,0,"6:15 to 7:15 pm","Private training","your choice of sport","6 to 14"],
+[3,1,"4:30 to 5:30 pm","Hourly training","multi-sport","5 to 7"],[3,1,"5:45 to 6:45 pm","Hourly training","soccer","8 to 12"],
+[4,0,"4:30 to 5:30 pm","Hourly training","basketball","5 to 7"],
+[5,1,"9:00 to 10:00 am","Hourly training","flag football","8 to 12"],[5,1,"10:15 to 11:15 am","Hourly training","soccer","5 to 7"],[5,1,"1:00 to 3:00 pm","Birthday party","your choice of games","4 to 12"]
+];
+var county=0,age=7,day=0;
+function ages(p){return p[1].charAt(0)==="K"?p[1]:"Ages "+p[1]}
+// Bunting
+(function(){var s='<path d="M0 6Q300 22 600 8T1200 6" fill="none" stroke="#1d2621" stroke-width="3"/>',c=["#7a1c2b","#f4b934","#133f30","#fbfaf0"];
+for(var i=0;i<24;i++){var x=i*50+4,y=i<12?6+11*Math.sin(Math.PI*i/12):7-2*Math.sin(Math.PI*(i-12)/12);s+='<path d="M'+x+" "+y+"h42l-21 44z\" fill=\""+c[i%4]+'"/>'}
+$("bunting").innerHTML=s})();
+function setFlip(el,text){
+  while(el.children.length<text.length){var n=document.createElement("span");n.className="d";el.appendChild(n)}
+  text.split("").forEach(function(ch,i){var d=el.children[i];if(d.textContent===ch)return;var had=d.textContent!=="";d.textContent=ch;if(!had)return;d.classList.remove("go");void d.offsetWidth;d.style.animationDelay=i*50+"ms";d.classList.add("go")});
+}
+function rows(a,b){return "<ul>"+P.slice(a,b).map(function(p,i){return '<li class="ln" data-i="'+(a+i)+'"><span class="bulb" aria-hidden="true"></span><div><b>'+p[0]+"</b><small>"+ages(p)+". "+p[7]+'.</small></div><span class="flip" aria-hidden="true"></span><span class="vh"></span></li>'}).join("")+"</ul>"}
+$("lines").innerHTML=rows(0,5)+rows(5,10);
+function board(){
+  var a=("0"+age).slice(-2);setFlip($("ageflip"),a);
+  $("down").disabled=age<=3;$("up").disabled=age>=14;
+  var n=0;
+  document.querySelectorAll(".ln").forEach(function(li){
+    var p=P[+li.dataset.i],ok=age>=p[2]&&age<=p[3];if(ok)n++;
+    li.classList.toggle("on",ok);
+    setFlip(li.children[2],"$"+p[4+county]);
+    li.children[3].textContent="$"+p[4+county]+" "+p[6]+". "+(ok?"Fits":"Does not fit")+" age "+age+".";
+  });
+  $("call").textContent="Age "+age+" in "+C[county]+": "+n+(n===1?" program lit up.":" programs lit up.");
+}
+function tickets(){
+  $("tk").innerHTML=P.map(function(p,i){
+    return '<li class="tk '+p[10]+'"><div class="tmain"><h3>'+p[0]+"</h3><p>"+p[9]+'</p><dl class="seat"><div><dt>Ages</dt><dd>'+p[1]+'</dd></div><div class="tm"><dt>Time</dt><dd>'+p[7]+"</dd></div><div><dt>Limit</dt><dd>"+p[8]+'</dd></div></dl></div><div class="stub"><span>'+C[county]+"</span><b>$"+p[4+county]+"</b><span>"+p[6]+(i?"":"<br>$"+[19,22][county]+" a class")+"</span></div></li>"}).join("");
+}
+$("sth").innerHTML='<tr><th scope="col" class="team"><span class="vh">County</span></th>'+D.map(function(d,i){return '<th scope="col"><button type="button" data-d="'+i+'" aria-label="'+d+'"><span class="full-d">'+d.slice(0,3)+'</span><span class="short">'+["M","T","W","Th","F","Sa","Su"][i]+"</span></button></th>"}).join("")+"</tr>";
+function sched(){
+  $("stb").innerHTML=C.map(function(c,k){return '<tr class="'+(k===county?"cur":"")+'"><th scope="row" class="team">'+c+"</th>"+D.map(function(d,i){return '<td class="'+(i===day?"sel":"")+'">'+W.filter(function(w){return w[0]===i&&w[1]===k}).length+"</td>"}).join("")+"</tr>"}).join("");
+  document.querySelectorAll("[data-d]").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.d===day)});
+  var x=W.filter(function(w){return w[0]===day});
+  $("lineup").innerHTML="<h3>"+D[day]+(x.length?", "+C[x[0][1]]:"")+" (sample)</h3>"+(x.length?"<ol>"+x.map(function(w){return "<li><b>"+w[2]+"</b><span>"+w[3]+", "+w[4]+"</span><span>"+(w[5].charAt(0)==="K"?"":"Ages ")+w[5]+"</span></li>"}).join("")+"</ol>":"<p>No sessions on this day in the sample.</p>");
+}
+function setCounty(c){county=c;document.querySelectorAll("[name=c1],[name=c2]").forEach(function(r){r.checked=+r.value===c});$("county").value=c;board();tickets();sched()}
+document.addEventListener("change",function(e){if(e.target.name==="c1"||e.target.name==="c2")setCounty(+e.target.value)});
+function step(n){age=Math.min(14,Math.max(3,age+n));board();if($("down").disabled&&n<0)$("up").focus();if($("up").disabled&&n>0)$("down").focus()}
+$("down").addEventListener("click",function(){step(-1)});$("up").addEventListener("click",function(){step(1)});
+$("sth").addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b){day=+b.dataset.d;sched()}});
+// Menu
+var mb=document.querySelector(".mbtn"),nav=$("nav");
+function menu(o){nav.classList.toggle("open",o);mb.setAttribute("aria-expanded",o);mb.textContent=o?"Close":"Menu"}
+mb.addEventListener("click",function(){menu(!nav.classList.contains("open"))});
+nav.addEventListener("click",function(e){if(e.target.closest("a"))menu(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&nav.classList.contains("open")){menu(false);mb.focus()}});
+// Form: checks entries in the page only. There is no network code in this file.
+$("want").innerHTML=P.map(function(p){return "<option>"+p[0]+"</option>"}).join("")+'<option value="host">Hosting a program at our site</option>';
+function host(){return $("want").value==="host"}
+function kind(){$("agef").hidden=host()}
+$("want").addEventListener("change",function(){kind();if($("age").getAttribute("aria-invalid")==="true")check("age")});
+document.querySelector("[data-host]").addEventListener("click",function(){$("want").value="host";kind()});
+  /* Program ages for 2027. K to 5th grade is treated as ages 5 to 11. */
+  var RANGE = {"Hourly group training":[5,12],"Preschool class":[3,5],"After-school":[5,11],"After-school class":[5,11],"Long-day camp":[6,12],"Half-day camp":[5,12],"School-day-off camp":[5,12],"Weekend clinic":[5,12],"Small group":[6,14],"Private training":[6,14],"Birthday party":[4,12]};
+  function misfit(name, age) {
+    var r = RANGE[name];
+    if (!r || (age >= r[0] && age <= r[1])) return "";
+    return name + " is for " + (name.indexOf("After-school") === 0 ? "kindergarten to 5th grade" : "ages " + r[0] + " to " + r[1]) + ". Change the age or the program.";
+  }
+function check(id){
+  var v=$(id).value.trim(),m="";
+  if(id==="name"&&!v)m="Enter your name.";
+  if(id==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))m=v?"Check the email. It should look like name@example.com.":"Enter your email.";
+  if(id==="age"&&!host()&&!(/^\d+$/.test(v)&&+v>=3&&+v<=14))m="Enter an age from 3 to 14.";
+  if(id==="age"&&!host()&&!m)m=misfit($("want").selectedOptions[0].text,+v);
+  $("e-"+id).textContent=m;$(id).setAttribute("aria-invalid",!!m);return !m;
+}
+var F=["name","email","age"];
+F.forEach(function(id){$(id).addEventListener("input",function(){if($(id).getAttribute("aria-invalid")==="true")check(id)})});
+$("form").addEventListener("submit",function(e){e.preventDefault();$("done").hidden=true;var bad=F.filter(function(id){return !check(id)});if(bad.length)return $(bad[0]).focus();$("done").hidden=false;$("done").focus()});
+$("send").disabled=false;
+kind();setCounty(0);
+})();
+</script>
+</body>
+</html>

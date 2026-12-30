@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Space Eagle youth sports by county</title>
+<meta name="description" content="Find youth sports classes and camps by county. Programs planned for Frederick and Montgomery counties, Maryland, ages 3 to 14. Example website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+/* Layout: a fold-out visitor guide. Black title band, one large map, then a reference guide that follows the chosen county. Square corners, no shadows. */
+:root{
+  --black:#121613; --page:#ffffff; --text:#1d231f; --quiet:#4f5a53; --rule:#bcc7be;
+  --forest:#23583a; --land:#cfe0bd; --later:#ebece3; --water:#2b7391; --sky:#e3eff2; --trail:#9b3d12;
+  --sans:"Overpass","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Literata",Georgia,"Times New Roman",serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text);font:400 1.0625rem/1.6 var(--serif)}
+[hidden]{display:none!important}
+h1,h2,h3,h4,p,ul,ol,dl,dd,fieldset,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+h1,h2,h3,h4,.sans,button,label,legend,th,summary,nav,dt{font-family:var(--sans)}
+h1,h2{font-weight:800;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+h3{font-weight:700;font-size:1.15rem;line-height:1.3}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{font-family:var(--sans);cursor:pointer}
+:focus-visible{outline:3px solid var(--trail);outline-offset:3px}
+.wrap{width:100%;max-width:1320px;margin-inline:auto;padding-inline:max(clamp(16px,3.5vw,48px),env(safe-area-inset-left,0px)) max(clamp(16px,3.5vw,48px),env(safe-area-inset-right,0px))}
+.skip{position:absolute;left:-999px;top:6px;z-index:50;padding:10px 16px;background:#fff;color:#000;font-family:var(--sans)}
+.skip:focus{left:6px}
+.ph{padding:0 .3em;background:#fbeed0;color:#3d2a00;border-bottom:2px dotted #7c5700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border:0;background:var(--forest);color:#fff;font:700 1rem/1.2 var(--sans);text-decoration:none}
+.btn:hover{background:#173e28}
+.quiet{color:var(--quiet)}
+
+/* Title band */
+.band{position:sticky;top:0;z-index:20;background:var(--black);color:#fff}
+.band .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px}
+.band :focus-visible{outline-color:#fff}
+.brand{font:800 1.35rem/1 var(--sans);letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:2px 20px;font-weight:500;font-size:.95rem}
+.nav a{padding:12px 0;text-decoration:none}
+.nav a:hover{text-decoration:underline}
+.nav .now{padding:9px 12px;border:1px solid #fff;font-weight:700}
+.burger{display:none;min-height:44px;padding:0 14px;border:1px solid #fff;background:none;color:#fff;font-weight:700}
+
+/* Opening: headline and map */
+.open{background:var(--black);color:#fff;padding-block:clamp(20px,3.5vw,44px) 26px}
+.open .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 56px;align-items:end}
+h1{font-size:clamp(2.1rem,5vw,4rem);line-height:1}
+.open p{font-size:1.12rem}
+.mapband{background:var(--sky);border-bottom:10px solid var(--black)}
+.mapband .wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);padding-right:0;gap:0 36px}
+.mapfig{padding-block:18px;min-width:0}
+.map{display:block;width:100%;height:auto;max-height:760px}
+.map text{font-family:var(--sans);pointer-events:none}
+.cty{cursor:pointer;outline:none}
+.cty .shape{fill:var(--later);stroke:#5c6a60;stroke-width:3;stroke-linejoin:round;transition:fill .2s}
+.cty.live .shape{fill:var(--land)}
+.cty .hatch{fill:url(#hatch);pointer-events:none}
+.cty:hover .shape{fill:#dcdfce}.cty.live:hover .shape{fill:#b4d09b}
+.cty .nm{font-size:33px;font-weight:800;fill:var(--text);text-anchor:middle;letter-spacing:-.5px}
+.cty .st{font-size:20px;font-weight:500;fill:var(--text);text-anchor:middle}
+.cty[aria-pressed=true] .shape{fill:var(--forest);stroke:var(--black);stroke-width:6}
+.cty[aria-pressed=true] .hatch{display:none}
+.cty[aria-pressed=true] text{fill:#fff}
+.cty .ring{fill:none;stroke:transparent;stroke-width:7;stroke-linejoin:round;pointer-events:none}
+.cty:focus-visible .ring{stroke:var(--trail);stroke-dasharray:18 8}
+.cap{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font:500 .9rem/1.45 var(--sans)}
+.cap i{display:inline-block;width:22px;height:14px;margin-right:7px;vertical-align:-2px;border:1px solid #5c6a60}
+.panel{background:#fff;padding:28px clamp(18px,3vw,38px) 32px;min-width:0}
+.pick{display:grid;gap:0;border-top:3px solid var(--black)}
+.pick button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:7px 10px;border:0;border-bottom:1px solid var(--rule);background:#fff;text-align:left;font-weight:700}
+.pick button span{font-weight:500;font-size:.9rem}
+.pick button:hover{background:#eff5e9}
+.pick button[aria-pressed=true]{background:var(--forest);color:#fff}
+.panel h2{margin-top:26px}
+.panel .say{margin-top:8px}
+.from{margin-top:14px;border-top:1px solid var(--rule)}
+.from div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.from dt{font-weight:500;font-size:.98rem}.from dd{font:700 1.02rem/1.6 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel .btn{margin-top:20px}
+
+/* Guide sections: heading in the left margin, content on the right */
+.sec{padding-block:clamp(44px,6vw,76px);border-bottom:1px solid var(--rule)}
+.sec>.wrap{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:26px 56px}
+.sec .side p{margin-top:12px}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;border-top:3px solid var(--black)}
+.prog{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid var(--rule);align-content:start}
+.prog.first{grid-column:1/-1;background:#eff5e9;padding:24px;grid-template-columns:84px minmax(0,1fr)}
+.sym{width:100%;height:auto;display:block;background:var(--black)}
+.sym *{vector-effect:none}
+.prog:last-child{grid-column:1/-1}
+.prog h3{font-size:1.2rem}
+.prog.first h3{font-size:1.5rem}
+.prog .amt{margin-top:4px;font:800 1.55rem/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--forest)}
+.prog .amt small{font-weight:500;font-size:.95rem;color:var(--text)}
+.spec{margin-top:6px;font:500 .95rem/1.5 var(--sans)}
+.prog p.about{margin-top:6px}
+.later{padding:28px;background:var(--later);border-top:3px solid var(--black)}
+.later h3{font-size:1.5rem}.later p{margin-top:8px;max-width:60ch}.later .btn{margin-top:18px}
+details.cmp{margin-top:26px;border:2px solid var(--black)}
+.cmp summary,.q summary{cursor:pointer;font-weight:700}
+.cmp summary{padding:14px 16px;min-height:50px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.97rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:left;border-top:1px solid var(--rule);vertical-align:top}
+thead th{background:var(--black);color:#fff;border:0}
+tbody th{font-weight:700}
+.save{margin-top:22px}
+
+/* Schedule */
+.flag{display:inline-block;padding:7px 12px;background:var(--trail);color:#fff;font:700 1rem/1.2 var(--sans)}
+.weeks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.weeks li{min-height:112px;padding:10px;background:var(--later);font:500 .92rem/1.35 var(--sans)}
+.weeks b{display:block;margin-bottom:6px}
+.weeks li.on{background:var(--forest);color:#fff}
+.weeks li.off{background:#fff;border:1px dashed #5c6a60}
+.sec h3.gap{margin-top:32px}
+
+/* Steps */
+.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.route::before{content:"";position:absolute;left:0;right:0;top:19px;border-top:4px dashed var(--trail)}
+.route li{position:relative}
+.route span{display:grid;place-items:center;width:42px;height:42px;margin-bottom:14px;background:var(--trail);color:#fff;font:800 1.1rem/1 var(--sans);box-shadow:0 0 0 7px #fff}
+.route p{margin-top:5px}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+.coachbox{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px}
+.portrait{display:grid;place-items:center;align-self:start;aspect-ratio:4/5;max-width:100%;padding:18px;background:var(--later);text-align:center;border:1px solid #5c6a60}
+.rows{border-top:1px solid var(--rule);margin-top:16px}
+.rows div{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.rows dt{font-weight:700;font-size:.98rem}
+.lines li{padding:11px 0;border-top:1px solid var(--rule)}
+.duo h3{padding-bottom:9px}
+.hostsec{background:#e6efdc}
+.hostsec .lines li,.hostsec .rows,.hostsec .rows div{border-color:#8fa585}
+.contact{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.q details{border-top:1px solid var(--rule)}.q details:last-child{border-bottom:1px solid var(--rule)}
+.q summary{padding:14px 0;min-height:50px}
+.q p{padding-bottom:16px;max-width:64ch}
+
+/* Form */
+.join{background:var(--black);color:#fff;border:0}
+.join :focus-visible{outline-color:#f3b48f}
+.join .flag{margin-top:18px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+form>*{min-width:0}
+.full{grid-column:1/-1}
+form label,form legend{font-weight:700;font-size:1rem}
+form .f>label{display:block;margin-bottom:6px}
+form input:not([type=checkbox]),form select,form textarea{display:block;width:100%;min-height:48px;padding:10px 12px;border:2px solid #fff;border-radius:0;background:#fff;color:var(--text);font-family:var(--sans)}
+form textarea{min-height:92px;resize:vertical}
+form [aria-invalid=true]{border-color:#ff9b7a!important;background:#fff1ea!important}
+.err{margin-top:5px;color:#ffb79e;font:700 .97rem/1.4 var(--sans)}
+.hint{font-size:.98rem;color:#d7ded8}
+.boxes{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:4px}
+.boxes label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
+.boxes input{width:22px;height:22px;accent-color:#7fb685}
+.join .btn{background:#fff;color:var(--black)}.join .btn:hover{background:var(--land)}
+.result{padding:14px 16px;background:var(--land);color:var(--black);font:700 1rem/1.5 var(--sans)}
+.result.bad{background:#ffd9c9}
+footer{background:var(--black);color:#fff;border-top:1px solid #56625a;padding-block:32px 44px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 48px}
+footer p{max-width:54ch}
+footer a{display:inline-block;padding:5px 0}
+footer :focus-visible{outline-color:#fff}
+
+@media (max-width:1040px){
+  .burger{display:block}
+  .nav{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;align-items:stretch;padding:6px 16px 18px;background:var(--black);border-top:1px solid #56625a;font-size:1.08rem}
+  .nav.open{display:flex}
+  .nav a{padding:14px 0;border-bottom:1px solid #56625a}
+  .nav .now{margin-top:14px;padding:13px;border:1px solid #fff}
+  .sec>.wrap{grid-template-columns:minmax(0,1fr)}
+  .side{max-width:64ch}
+}
+@media (max-width:860px){
+  .open .wrap{grid-template-columns:minmax(0,1fr)}
+  .mapband .wrap{grid-template-columns:minmax(0,1fr);padding-inline:0}
+  .mapfig{padding:10px 16px 16px}
+  .panel{padding-inline:16px}
+  .coachbox{grid-template-columns:minmax(0,1fr)}.portrait{width:200px}
+  .route{grid-template-columns:minmax(0,1fr);gap:22px}
+  .route::before{left:19px;right:auto;top:0;bottom:30px;border-top:0;border-left:4px dashed var(--trail)}
+  .route li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 20px}
+  .route span{grid-row:1/3;margin:0}
+}
+@media (max-width:680px){
+  .plist,.duo,form{grid-template-columns:minmax(0,1fr)}
+  .prog.first{padding:18px 14px;grid-template-columns:56px minmax(0,1fr)}
+  .weeks{grid-template-columns:repeat(2,minmax(0,1fr))}.weeks li{min-height:0}
+  .cty .st{display:none}
+  .cty .nm{font-size:37px}
+  .rows div{grid-template-columns:minmax(0,1fr)}
+  th,td{padding:9px 7px;font-size:.9rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+<noscript><style>#nav{display:flex!important;position:static!important;visibility:visible!important;flex-wrap:wrap}#burger{display:none!important}header>*{flex-wrap:wrap}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="band">
+  <div class="wrap">
+    <a class="brand" href="#main">Space Eagle</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#programs">Programs</a><a href="#schedule">Schedule</a><a href="#how">How it works</a><a href="#coach">Coach</a><a href="#safety">Safety</a><a href="#hosts">Host sites</a><a href="#faq">Questions</a><a href="#interest">Interest list</a>
+      <a class="now" href="#map">County: <span data-name>Frederick</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="open" aria-labelledby="h1">
+  <div class="wrap">
+    <h1 id="h1">Find kids' sports in your county</h1>
+    <p>Classes and camps for ages 3 to 14. We are starting in Frederick and Montgomery counties, Maryland. Choose your county to see programs and prices.</p>
+  </div>
+</section>
+
+<section class="mapband" id="map" aria-label="County map">
+  <div class="wrap">
+    <figure class="mapfig">
+      <svg class="map" viewBox="22 14 806 734" role="group" aria-label="Simplified map of five counties. Choose a county.">
+        <defs>
+          <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V14" stroke="#a9b3a4" stroke-width="3"/></pattern>
+          <clipPath id="cf"><path d="M338 32H493L481 88 437 112 493 152 561 224 524 328 344 432 295 392 239 364 196 348 245 208 276 112Z"/></clipPath>
+        </defs>
+        <g class="cty live" data-c="frederick" role="button" tabindex="0" aria-pressed="true" aria-label="Frederick County, Maryland. Programs and prices.">
+          <path class="shape" d="M338 32H493L481 88 437 112 493 152 561 224 524 328 344 432 295 392 239 364 196 348 245 208 276 112Z"/>
+          <g clip-path="url(#cf)" fill="none" stroke="#7fa070" stroke-width="2.5" pointer-events="none"><path d="M348 20Q318 130 292 190T232 372M362 20Q336 130 308 196T250 380M330 20Q300 130 276 184T214 362"/></g>
+          <path class="ring" d="M338 32H493L481 88 437 112 493 152 561 224 524 328 344 432 295 392 239 364 196 348 245 208 276 112Z"/>
+          <text class="nm" x="413" y="246">Frederick</text><text class="st" x="413" y="275">Programs and prices</text>
+        </g>
+        <g class="cty" data-c="carroll" role="button" tabindex="0" aria-pressed="false" aria-label="Carroll County, Maryland. Coming later.">
+          <path class="shape" d="M493 32H635L710 248V320L673 328 598 312 524 328 561 224 493 152 437 112 481 88Z"/><path class="hatch" d="M493 32H635L710 248V320L673 328 598 312 524 328 561 224 493 152 437 112 481 88Z"/>
+          <path class="ring" d="M493 32H635L710 248V320L673 328 598 312 524 328 561 224 493 152 437 112 481 88Z"/>
+          <text class="nm" x="597" y="166">Carroll</text><text class="st" x="602" y="195">Coming later</text>
+        </g>
+        <g class="cty" data-c="howard" role="button" tabindex="0" aria-pressed="false" aria-label="Howard County, Maryland. Coming later.">
+          <path class="shape" d="M524 328 598 312 673 328 710 320 759 400 815 440 728 528 697 504 642 464 586 392Z"/><path class="hatch" d="M524 328 598 312 673 328 710 320 759 400 815 440 728 528 697 504 642 464 586 392Z"/>
+          <path class="ring" d="M524 328 598 312 673 328 710 320 759 400 815 440 728 528 697 504 642 464 586 392Z"/>
+          <text class="nm" x="670" y="402">Howard</text><text class="st" x="694" y="432">Coming later</text>
+        </g>
+        <g class="cty live" data-c="montgomery" role="button" tabindex="0" aria-pressed="false" aria-label="Montgomery County, Maryland. Programs and prices.">
+          <path class="shape" d="M524 328 586 392 642 464 697 504 629 624 604 612 555 660 474 608 425 560 363 552 313 512 344 432Z"/>
+          <path class="ring" d="M524 328 586 392 642 464 697 504 629 624 604 612 555 660 474 608 425 560 363 552 313 512 344 432Z"/>
+          <text class="nm" x="502" y="496">Montgomery</text><text class="st" x="502" y="525">Programs and prices</text>
+        </g>
+        <g class="cty" data-c="loudoun" role="button" tabindex="0" aria-pressed="false" aria-label="Loudoun County, Virginia. Coming later.">
+          <path class="shape" d="M196 348 239 364 295 392 344 432 313 512 363 552 425 560 301 736 35 600 115 504Z"/><path class="hatch" d="M196 348 239 364 295 392 344 432 313 512 363 552 425 560 301 736 35 600 115 504Z"/>
+          <path class="ring" d="M196 348 239 364 295 392 344 432 313 512 363 552 425 560 301 736 35 600 115 504Z"/>
+          <text class="nm" x="226" y="560">Loudoun</text><text class="st" x="226" y="589">Coming later, Virginia</text>
+        </g>
+        <g pointer-events="none" aria-hidden="true">
+          <path d="M134 320 196 348 239 364 295 392 344 432 313 512 363 552 425 560 474 608 555 660 604 740" fill="none" stroke="#2b7391" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="432" y="614" transform="rotate(37 432 614)" font-size="21" font-weight="500" font-style="italic" fill="#174b60" stroke="#e3eff2" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Potomac River</text>
+          <path d="M70 62 84 104 70 94 56 104Z" fill="#121613"/><text x="70" y="50" font-size="24" font-weight="800" text-anchor="middle" fill="#121613">N</text>
+        </g>
+      </svg>
+      <figcaption class="cap"><span><i style="background:var(--land)"></i>Starting here</span><span><i style="background:repeating-linear-gradient(45deg,#ebece3 0 3px,#a9b3a4 3px 5px)"></i>Coming later</span><span>Schematic map. Shapes are simplified and not to scale. Do not use it for directions.</span></figcaption>
+    </figure>
+    <div class="panel">
+      <div class="pick" id="pick" role="group" aria-label="Choose a county from the list"></div>
+      <div id="info" aria-live="polite"></div>
+      <a class="btn" id="go" href="#programs"></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="programs" aria-labelledby="prog-h">
+  <div class="wrap">
+    <div class="side"><h2 id="prog-h"></h2><p id="prog-p"></p></div>
+    <div><div id="plist"></div>
+      <noscript><p>The county map needs JavaScript. For ages and prices, email hello@example.com or call (301) 555-0100.</p></noscript>
+      <details class="cmp"><summary>Compare both counties side by side</summary><div class="scroll"><table><thead><tr><th scope="col">Program</th><th scope="col">Ages</th><th scope="col">Frederick</th><th scope="col">Montgomery</th></tr></thead><tbody id="cmp"></tbody></table></div></details>
+      <p class="save"><strong>Ways to save.</strong> $20 off camps for early signup, by <span class="ph">[Confirm early signup deadline]</span>. 10% off for siblings. The two discounts do not combine.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="schedule" aria-labelledby="sch-h">
+  <div class="wrap">
+    <div class="side"><h2 id="sch-h">Sample schedule</h2><p>An example of how a season could look. No site, day or week is confirmed.</p></div>
+    <div>
+      <p class="flag">Sample only. Not open for signup.</p>
+      <h3 class="gap" id="wk-h"></h3>
+      <div class="scroll" style="margin-top:12px"><table aria-labelledby="wk-h"><thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Program</th><th scope="col">Ages</th></tr></thead><tbody id="week"></tbody></table></div>
+      <p style="margin-top:10px">Place: <span class="ph">[Host site to be confirmed]</span></p>
+      <h3 class="gap">Sample summer 2027 camp weeks</h3>
+      <p id="sum-p"></p>
+      <ol class="weeks" id="weeks"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="side"><h2 id="how-h">How it works</h2></div>
+    <ol class="route">
+      <li><span>1</span><h3>Choose your county</h3><p>Use the map to see programs, ages and prices.</p></li>
+      <li><span>2</span><h3>Join the interest list</h3><p>Tell us your child's age and favorite sports. There is no charge, and it does not hold a spot.</p></li>
+      <li><span>3</span><h3>Sign up when dates are set</h3><p>We send the place, the time and a sign-up link.</p></li>
+      <li><span>4</span><h3>Know 14 days ahead</h3><p>We decide whether each program runs 14 days before it starts, and we tell you either way.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="coach" aria-labelledby="co-h">
+  <div class="wrap">
+    <div class="side"><h2 id="co-h">About the coach</h2><p>One head coach leads every program, at one site at a time.</p></div>
+    <div class="coachbox">
+      <div class="portrait"><span class="ph">[Photo of the head coach, used with permission]</span></div>
+      <div><h3 style="font-size:1.5rem"><span class="ph">[Coach name]</span></h3><p style="margin-top:8px">He has coached all ages and multiple sports in Frederick and Montgomery counties. He leads multi-sport, soccer, basketball and flag football, and other sports where a site allows it.</p>
+        <dl class="rows">
+          <div><dt>Background</dt><dd><span class="ph">[Confirm with the coach: past programs, ages and years]</span></dd></div>
+          <div><dt>First aid and CPR</dt><dd><span class="ph">[Confirm before publishing: training complete]</span></dd></div>
+          <div><dt>Coaching style</dt><dd><span class="ph">[Two sentences in the coach's own words]</span></dd></div>
+          <div><dt>Substitute coach</dt><dd><span class="ph">[Name of the cleared substitute]</span></dd></div>
+        </dl></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="safety" aria-labelledby="sa-h">
+  <div class="wrap">
+    <div class="side"><h2 id="sa-h">Safety</h2><p>Marked items are not confirmed. Each one must be true before a real page is published.</p></div>
+    <div class="duo">
+      <div><h3>How programs are planned</h3><ul class="lines"><li>Each program has a group limit, listed with its price.</li><li>Classes start and end at set times.</li><li>Certified camps are planned with two adults on duty: the head coach and one paid adult helper.</li><li>The preschool class is kept separate from camps.</li></ul></div>
+      <div><h3>Still to confirm</h3><ul class="lines"><li><span class="ph">[Confirm before publishing: background checks complete]</span></li><li><span class="ph">[Confirm before publishing: CPR and first aid for both camp adults]</span></li><li><span class="ph">[Confirm before publishing: Maryland camp certificate]</span></li><li><span class="ph">[Confirm before publishing: Montgomery County camp license]</span></li><li><span class="ph">[Confirm before publishing: insurance in place]</span></li><li><span class="ph">[Confirm before publishing: pickup, medicine, injury and heat rules]</span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec hostsec" id="hosts" aria-labelledby="ho-h">
+  <div class="wrap">
+    <div class="side"><h2 id="ho-h">Put your site on the map</h2><p>We are looking for host sites in Frederick and Montgomery counties. A church, private school, preschool, club or community center could be a good fit.</p></div>
+    <div>
+      <dl class="rows" style="margin-top:0">
+        <div><dt>Space</dt><dd>A gym, field or large open room with restrooms and water nearby.</dd></div>
+        <div><dt>Time</dt><dd>A regular weekly time works best, with a few hours in a row. Camps need a full week.</dd></div>
+        <div><dt>What we do</dt><dd>We bring the coach and equipment. We handle sign-up, payments and messages to families.</dd></div>
+        <div><dt>Payment</dt><dd>A flat rent or a share of fees. We agree on it in writing before we start.</dd></div>
+        <div><dt>Insurance</dt><dd><span class="ph">[Confirm before publishing: proof of insurance available to host sites]</span></dd></div>
+      </dl>
+      <div class="contact"><a class="btn" href="mailto:hello@example.com?subject=Host%20site">Email about hosting</a><span>hello@example.com or (301) 555-0100</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="fa-h">
+  <div class="wrap">
+    <div class="side"><h2 id="fa-h">Questions</h2></div>
+    <div class="q">
+      <details open><summary>I live in one county. Can my child join in the other?</summary><p>Yes. The price depends on where the program is held, not where you live.</p></details>
+      <details><summary>When will you come to Carroll, Howard or Loudoun?</summary><p>We do not have a date. We plan small tests there after Frederick and Montgomery are running. The interest list helps us choose where to start.</p></details>
+      <details><summary>Does my child need to know the sport?</summary><p>No. Beginners are welcome.</p></details>
+      <details><summary>How is hourly training billed?</summary><p>By the month. Each month covers 4 classes, one a week. Cancel any time before the next month is billed.</p></details>
+      <details><summary>Is the after-school program child care?</summary><p>No. It is a one-hour sports class with a fixed start and end time.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="refunds" aria-labelledby="re-h">
+  <div class="wrap">
+    <div class="side"><h2 id="re-h">Refund policy summary</h2><p class="quiet">Draft for review by a lawyer.</p></div>
+    <div class="scroll"><table><thead><tr><th scope="col">What happens</th><th scope="col">What you get</th></tr></thead><tbody>
+      <tr><th scope="row">We cancel a program</th><td>Your choice of a full refund to the original payment method, or a transfer.</td></tr>
+      <tr><th scope="row">You cancel 14 or more days before it starts</th><td>A full refund minus a $15 fee.</td></tr>
+      <tr><th scope="row">You cancel within 14 days</th><td>A credit, good for 12 months.</td></tr>
+      <tr><th scope="row">You stop monthly training</th><td>Cancel before the next month is billed and you will not be charged for it.</td></tr>
+      <tr><th scope="row">Weather stops a session</th><td>A make-up session first. A credit if a make-up is not possible.</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="sec join" id="interest" aria-labelledby="in-h">
+  <div class="wrap">
+    <div class="side"><h2 id="in-h"></h2><p id="in-p"></p><p class="flag">Example form. Nothing is sent.</p></div>
+    <form id="form" novalidate onsubmit="return false">
+      <p class="full hint">Fields marked "required" must be filled in.</p>
+      <div class="f"><label for="name">Your name (required)</label><input id="name" autocomplete="name" required aria-describedby="name-e"><p class="err" id="name-e" hidden></p></div>
+      <div class="f"><label for="email">Email (required)</label><input id="email" type="email" autocomplete="email" required aria-describedby="email-e"><p class="err" id="email-e" hidden></p></div>
+      <div class="f"><label for="cty">County (required)</label><select id="cty" required></select></div>
+      <div class="f"><label for="age">Child's age (required)</label><select id="age" required aria-describedby="age-e"><option value="">Choose one</option></select><p class="err" id="age-e" hidden></p></div>
+      <div class="f full" id="progf"><label for="prog">Program (required)</label><select id="prog" required aria-describedby="prog-e"><option value="">Choose one</option></select><p class="err" id="prog-e" hidden></p></div>
+      <fieldset class="full"><legend>Sports your child likes (optional)</legend><div class="boxes"><label><input type="checkbox" id="s1">Multi-sport</label><label><input type="checkbox" id="s2">Soccer</label><label><input type="checkbox" id="s3">Basketball</label><label><input type="checkbox" id="s4">Flag football</label><label><input type="checkbox" id="s5">Something else</label></div></fieldset>
+      <div class="f full"><label for="msg">Your town, best days, or a question (optional)</label><textarea id="msg" aria-describedby="msg-h"></textarea><p class="hint" id="msg-h">Please do not include medical details here.</p></div>
+      <div class="full"><button class="btn" type="submit">Check the example form</button></div>
+      <p class="full result" id="result" role="status" tabindex="-1" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p><strong class="sans">Space Eagle</strong><br>Youth sports classes and camps in Frederick and Montgomery counties, Maryland. This is an example website. Items in [square brackets] still need real facts.</p>
+  <p><a href="tel:+13015550100">(301) 555-0100</a><br><a href="mailto:hello@example.com">hello@example.com</a></p>
+  <p><a href="#map">County map</a><br><a href="#refunds">Refund policy</a><br><a href="#hosts">Host sites</a></p>
+</div></footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var C = {
+    frederick: { n: "Frederick", s: "Maryland", k: "F" },
+    montgomery: { n: "Montgomery", s: "Maryland", k: "M" },
+    carroll: { n: "Carroll", s: "Maryland" },
+    howard: { n: "Howard", s: "Maryland" },
+    loudoun: { n: "Loudoun", s: "Virginia" }
+  };
+  // Map symbols: white shapes on a black square, 48 units wide.
+  var S = {
+    hourly: '<circle cx="24" cy="24" r="14"/><path d="M24 15V24L30 28"/>',
+    long: '<circle cx="24" cy="24" r="8" fill="#fff"/><path d="M24 7V11M24 37V41M7 24H11M37 24H41M12 12 15 15M33 33 36 36M36 12 33 15M15 33 12 36"/>',
+    half: '<path d="M15 31A9 9 0 0 1 33 31Z" fill="#fff"/><path d="M8 36H40M24 13V17M10 22 13 25M38 22 35 25"/>',
+    pre: '<circle cx="18" cy="16" r="4.5" fill="#fff"/><path d="M18 22V31M18 31 14 38M18 31 22 38M12 25H25"/><circle cx="33" cy="33" r="5"/>',
+    after: '<path d="M10 37V24L24 15 38 24V37Z"/><path d="M21 37V29H27V37" /><path d="M24 15V8H31V12H24" fill="#fff"/>',
+    off: '<path d="M11 14H37V37H11ZM11 21H37M17 10V15M31 10V15M19 26 29 33M29 26 19 33"/>',
+    clinic: '<circle cx="19" cy="28" r="9"/><path d="M19 19H40V25H27.5"/><circle cx="19" cy="28" r="2.5" fill="#fff"/><path d="M30 9V13M37 9 35 13M23 9 25 13"/>',
+    small: '<g fill="#fff"><circle cx="11" cy="17" r="3.2"/><circle cx="20" cy="17" r="3.2"/><circle cx="29" cy="17" r="3.2"/><circle cx="38" cy="17" r="3.2"/></g><path d="M11 23V34M20 23V34M29 23V34M38 23V34" stroke-width="5"/>',
+    priv: '<circle cx="24" cy="13" r="4.5" fill="#fff"/><path d="M24 21V30M24 30 18 39M24 30 30 39M15 26 24 22 33 26"/>',
+    party: '<path d="M11 26H37V37H11ZM11 31H37M17 26V19M24 26V19M31 26V19"/><g fill="#fff"><circle cx="17" cy="14" r="1.4"/><circle cx="24" cy="14" r="1.4"/><circle cx="31" cy="14" r="1.4"/></g>'
+  };
+  var P = [
+    { id: "hourly", n: "Hourly group training", a: "Ages 5 to 12", lo: 5, hi: 12, F: 76, M: 88, u: "a month", x: "One class a week, 4 classes a month. Up to 10 kids.", per: { F: 19, M: 22 }, d: "A steady weekly class. Kids warm up, practice a skill and play a game that uses it." },
+    { id: "long", n: "Long-day camp", a: "Ages 6 to 12", lo: 6, hi: 12, F: 249, M: 309, u: "for 5 days", x: "9 to 2. Up to 20 kids.", d: "Sports, games and time to rest. Pack a lunch and water." },
+    { id: "half", n: "Half-day camp", a: "Ages 5 to 12", lo: 5, hi: 12, F: 179, M: 199, u: "for 5 days", x: "9 to 12. Up to 20 kids.", d: "Five active mornings, done by lunch." },
+    { id: "pre", n: "Preschool class", a: "Ages 3 to 5", lo: 3, hi: 5, F: 109, M: 125, u: "for 6 weeks", x: "45 minutes a week. Up to 10 kids.", d: "Running, rolling, kicking and catching in short games." },
+    { id: "after", n: "After-school", a: "K to 5th grade", lo: 5, hi: 11, F: 129, M: 149, u: "for 8 weeks", x: "1 hour a week. Up to 12 kids.", d: "A sports class after the school day, with a set start and end." },
+    { id: "off", n: "School-day-off camp", a: "Ages 5 to 12", lo: 5, hi: 12, F: 69, M: 79, u: "for 1 day", x: "9 to 3. Up to 20 kids.", d: "A day of sports when school is closed. Pack a lunch and water." },
+    { id: "clinic", n: "Weekend clinic", a: "Ages 5 to 12", lo: 5, hi: 12, F: 49, M: 59, u: "for 3 hours", x: "One session. Up to 12 kids.", d: "One sport, a few skills and time to use them." },
+    { id: "small", n: "Small group", a: "Ages 6 to 14", lo: 6, hi: 14, F: 100, M: 120, u: "each child", x: "Four 1-hour sessions. 4 kids.", d: "More turns and more feedback for each child." },
+    { id: "priv", n: "Private training", a: "Ages 6 to 14", lo: 6, hi: 14, F: 260, M: 320, u: "for 4 sessions", x: "Four 1-hour sessions. 1 child.", d: "One coach working with your child on their own goals." },
+    { id: "party", n: "Birthday party", a: "Ages 4 to 12", lo: 4, hi: 12, F: 275, M: 325, u: "a party", x: "2 hours. One party at a time.", d: 'The coach runs the games. <span class="ph">[Confirm guest limit]</span>' }
+  ];
+  var WEEK = {
+    F: [["Tuesday", "4:30 to 5:30", "Hourly training", "5 to 7"], ["Tuesday", "5:30 to 6:30", "Hourly training", "8 to 12"], ["Friday", "10:00 to 10:45 am", "Preschool class", "3 to 5"]],
+    M: [["Monday", "4:30 to 5:30", "Hourly training", "5 to 7"], ["Monday", "5:30 to 6:30", "Hourly training", "8 to 12"], ["Wednesday", "4:30 to 5:30", "Hourly training", "5 to 7"], ["Wednesday", "5:30 to 6:30", "Hourly training", "8 to 12"], ["Thursday", "10:00 to 10:45 am", "Preschool class", "3 to 5"]]
+  };
+  var SUMMER = [["June 14", "F", "Half-day"], ["June 21", "M", "Long-day"], ["June 28", "M", "Long-day"], ["July 5", "", ""], ["July 12", "F", "Long-day"], ["July 19", "M", "Long-day"], ["July 26", "M", "Half-day"], ["Aug 2", "F", "Long-day"], ["Aug 9", "M", "Long-day"], ["Aug 16", "M", "Half-day"]];
+  var order = ["frederick", "montgomery", "carroll", "howard", "loudoun"], now = "frederick";
+  var map = document.querySelector(".map");
+  function prog(id) { return P.filter(function (p) { return p.id === id; })[0]; }
+
+  $("pick").innerHTML = order.map(function (c) { return '<button type="button" data-c="' + c + '">' + C[c].n + ", " + C[c].s + "<span>" + (C[c].k ? "Programs and prices" : "Coming later") + "</span></button>"; }).join("");
+  $("cty").innerHTML = order.map(function (c) { return '<option value="' + c + '">' + C[c].n + ", " + C[c].s + (C[c].k ? "" : " (coming later)") + "</option>"; }).join("");
+  for (var i = 3, o = ""; i <= 14; i++) o += '<option value="' + i + '">' + i + "</option>";
+  $("age").insertAdjacentHTML("beforeend", o);
+  $("prog").insertAdjacentHTML("beforeend", P.map(function (p) { return '<option value="' + p.id + '">' + p.n + " (" + (p.id === "after" ? p.a : p.a.toLowerCase()) + ")</option>"; }).join("") + '<option value="unsure">Not sure yet</option>');
+  $("cmp").innerHTML = P.map(function (p) { return '<tr><th scope="row">' + p.n + "</th><td>" + p.a.replace("Ages ", "") + "</td><td>$" + p.F + (p.per ? " a month" : p.id === "small" ? " each" : "") + "</td><td>$" + p.M + (p.per ? " a month" : p.id === "small" ? " each" : "") + "</td></tr>"; }).join("");
+
+  function choose(c) {
+    now = c;
+    var x = C[c], k = x.k;
+    map.querySelectorAll(".cty").forEach(function (g) { g.setAttribute("aria-pressed", g.dataset.c === c); });
+    $("pick").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.c === c); });
+    document.querySelectorAll("[data-name]").forEach(function (e) { e.textContent = x.n; });
+    $("cty").value = c;
+    $("info").innerHTML = k
+      ? "<h2>" + x.n + " County</h2><p class=\"say\">One of our two starting counties. Ten programs are planned. Three common ones:</p><dl class=\"from\">" + ["hourly", "half", "pre"].map(function (id) { var p = prog(id); return "<div><dt>" + p.n + ", " + p.a.toLowerCase() + "</dt><dd>$" + p[k] + " " + p.u + "</dd></div>"; }).join("") + "</dl>"
+      : "<h2>" + x.n + " County</h2><p class=\"say\">We are not in " + x.n + " yet. We have no programs, prices or dates to share. Join the interest list and we can tell you if that changes.</p>";
+    $("go").textContent = k ? "See all " + x.n + " programs" : "Join the " + x.n + " interest list";
+    $("go").href = k ? "#programs" : "#interest";
+
+    $("prog-h").textContent = k ? "Programs in " + x.n : x.n + " is coming later";
+    $("prog-p").textContent = k ? "2027 prices for " + x.n + " County. To see other prices, choose a different county on the map." : "Programs are starting in Frederick and Montgomery first.";
+    $("plist").innerHTML = k
+      ? '<ul class="plist">' + P.map(function (p, i) {
+          return '<li class="prog' + (i ? "" : " first") + '"><svg class="sym" style="align-self:start" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + S[p.id] + "</svg><div><h3>" + p.n + '</h3><p class="amt">$' + p[k] + " <small>" + p.u + (p.per ? ", or $" + p.per[k] + " a class" : "") + '</small></p><p class="spec"><strong>' + p.a + ".</strong> " + p.x + '</p><p class="about">' + p.d + "</p></div></li>";
+        }).join("") + "</ul>"
+      : '<div class="later"><h3>No programs in ' + x.n + " yet</h3><p>We want to do a good job in two counties before we add more. If you live near the county line, a program in Frederick or Montgomery may still be close enough.</p><a class=\"btn\" href=\"#interest\">Join the " + x.n + " interest list</a></div>";
+
+    var sk = k || "F", sn = sk === "F" ? "Frederick" : "Montgomery";
+    $("wk-h").textContent = "Sample fall week in " + sn + (k ? "" : " (nothing is planned in " + x.n + " yet)");
+    $("week").innerHTML = WEEK[sk].map(function (r) { return '<tr><th scope="row">' + r[0] + "</th><td>" + r.slice(1).join("</td><td>") + "</td></tr>"; }).join("");
+    $("sum-p").textContent = "We run one camp at a time, so weeks move between the two counties." + (k ? " " + x.n + " weeks are in green." : "");
+    $("weeks").innerHTML = SUMMER.map(function (w) { return '<li class="' + (!w[1] ? "off" : w[1] === k ? "on" : "") + '"><b>Week of ' + w[0] + "</b>" + (w[1] ? (w[1] === "F" ? "Frederick" : "Montgomery") + "<br>" + w[2] + " camp" : "No camp") + "</li>"; }).join("");
+
+    $("in-h").textContent = x.n + " interest list";
+    $("in-p").textContent = k ? "On the real site, we would write to you when " + x.n + " dates are set. This would not hold a spot or charge you." : "This is a coming-later list. There are no programs, prices or dates in " + x.n + " yet, and we may not open there.";
+    $("progf").hidden = !k;
+    $("result").hidden = true;
+  }
+
+  map.addEventListener("click", function (e) { var g = e.target.closest(".cty"); if (g) choose(g.dataset.c); });
+  map.addEventListener("keydown", function (e) {
+    var g = e.target.closest(".cty");
+    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(g.dataset.c); }
+  });
+  $("pick").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) choose(b.dataset.c); });
+  $("cty").addEventListener("change", function () { choose(this.value); });
+
+  var burger = $("burger"), nav = $("nav");
+  function setMenu(on) { nav.classList.toggle("open", on); burger.setAttribute("aria-expanded", on); burger.textContent = on ? "Close" : "Menu"; }
+  burger.addEventListener("click", function () { setMenu(!nav.classList.contains("open")); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); burger.focus(); } });
+
+  // Example form. It checks the fields and stops. No data leaves the page.
+  var rules = {
+    name: function (v) { return v.trim() ? "" : "Enter your name."; },
+    email: function (v) { return !v.trim() ? "Enter your email address." : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? "" : "Enter an email like name@example.com."; },
+    age: function (v) { return v ? "" : "Choose your child's age."; },
+    prog: function (v) { return !C[now].k || v ? "" : "Choose a program, or choose \"Not sure yet\"."; }
+  };
+  function check(id) {
+    var el = $(id), m = rules[id](el.value), er = $(id + "-e");
+    er.textContent = m; er.hidden = !m;
+    if (m) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+    return !m;
+  }
+  Object.keys(rules).forEach(function (id) { $(id).addEventListener("change", function () { if (!$(id + "-e").hidden) check(id); }); });
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var bad = Object.keys(rules).filter(function (id) { return !check(id); }), out = $("result");
+    out.hidden = false; out.classList.toggle("bad", bad.length > 0);
+    if (bad.length) { out.textContent = bad.length === 1 ? "One field needs a fix." : bad.length + " fields need a fix."; $(bad[0]).focus(); return; }
+    var p = C[now].k && prog($("prog").value), age = +$("age").value;
+    out.textContent = "The form is filled in correctly. This is an example, so nothing was sent or saved." + (p && (age < p.lo || age > p.hi) ? " One thing to check: " + p.n + " is for " + (p.id === "after" ? p.a : p.a.toLowerCase()) + "." : "");
+    out.focus();
+  });
+
+  choose("frederick");
+})();
+</script>
+</body>
+</html>
